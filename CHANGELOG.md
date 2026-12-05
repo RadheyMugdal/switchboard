@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Corrected the author name to Radhey Mugdal.
+
 ## 1.0.0
 
 First public release.
