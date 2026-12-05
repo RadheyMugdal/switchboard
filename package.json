@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "switchboard-claude-code",
   "displayName": "Switchboard: Account Switcher for Claude Code",
   "description": "Sign in to several Claude Code accounts and switch between them in one click. Separate logins and history, shared setup, colored terminals. Unofficial, not affiliated with Anthropic.",
@@ -217,25 +218,118 @@
       "title": "Switchboard",
       "properties": {
         "switchboard.profilesRoot": {
+=======
+  "name": "claude-code-accounts",
+  "displayName": "Claude Code Accounts",
+  "description": "Sign in to multiple Claude Code accounts and switch between them from VS Code.",
+  "version": "0.1.0",
+  "publisher": "claude-code-accounts",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "AI"],
+  "keywords": ["claude", "claude code", "accounts", "profiles", "switcher"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "claudeAccounts.addAccount", "title": "Add Account", "category": "Claude Accounts", "icon": "$(add)" },
+      { "command": "claudeAccounts.switchAccount", "title": "Switch Active Account", "category": "Claude Accounts", "icon": "$(arrow-swap)" },
+      { "command": "claudeAccounts.openTerminal", "title": "Open Claude Code (Active Account)", "category": "Claude Accounts", "icon": "$(terminal)" },
+      { "command": "claudeAccounts.openTerminalFor", "title": "Open Claude Code With Account…", "category": "Claude Accounts", "icon": "$(terminal)" },
+      { "command": "claudeAccounts.signIn", "title": "Sign In / Re-authenticate", "category": "Claude Accounts", "icon": "$(sign-in)" },
+      { "command": "claudeAccounts.makeActive", "title": "Make Active Account", "category": "Claude Accounts", "icon": "$(check)" },
+      { "command": "claudeAccounts.setWorkspaceAccount", "title": "Use Account for This Workspace", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.clearWorkspaceAccount", "title": "Clear Workspace Account Override", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.rename", "title": "Rename Account", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.remove", "title": "Remove Account", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.revealFolder", "title": "Reveal Config Folder", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.copyLaunchCommand", "title": "Copy Launch Command", "category": "Claude Accounts" },
+      { "command": "claudeAccounts.syncShared", "title": "Sync Shared Config (CLAUDE.md, commands, agents…)", "category": "Claude Accounts", "icon": "$(sync)" },
+      { "command": "claudeAccounts.checkHealth", "title": "Check Account Health", "category": "Claude Accounts", "icon": "$(pulse)" },
+      { "command": "claudeAccounts.refresh", "title": "Refresh", "category": "Claude Accounts", "icon": "$(refresh)" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "claudeAccounts", "title": "Claude Accounts", "icon": "media/activity.svg" }
+      ]
+    },
+    "views": {
+      "claudeAccounts": [
+        { "id": "claudeAccounts.list", "name": "Accounts" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "claudeAccounts.list",
+        "contents": "No Claude Code accounts yet.\n[Add Account](command:claudeAccounts.addAccount)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "claudeAccounts.addAccount", "when": "view == claudeAccounts.list", "group": "navigation@1" },
+        { "command": "claudeAccounts.openTerminal", "when": "view == claudeAccounts.list", "group": "navigation@2" },
+        { "command": "claudeAccounts.refresh", "when": "view == claudeAccounts.list", "group": "navigation@3" },
+        { "command": "claudeAccounts.syncShared", "when": "view == claudeAccounts.list", "group": "more@1" },
+        { "command": "claudeAccounts.checkHealth", "when": "view == claudeAccounts.list", "group": "more@2" },
+        { "command": "claudeAccounts.clearWorkspaceAccount", "when": "view == claudeAccounts.list", "group": "more@3" }
+      ],
+      "view/item/context": [
+        { "command": "claudeAccounts.openTerminalFor", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "inline@1" },
+        { "command": "claudeAccounts.makeActive", "when": "view == claudeAccounts.list && viewItem =~ /^account/ && viewItem != account.active && viewItem != account.default.active", "group": "inline@2" },
+        { "command": "claudeAccounts.openTerminalFor", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "1_open@1" },
+        { "command": "claudeAccounts.signIn", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "1_open@2" },
+        { "command": "claudeAccounts.makeActive", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "2_active@1" },
+        { "command": "claudeAccounts.setWorkspaceAccount", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "2_active@2" },
+        { "command": "claudeAccounts.copyLaunchCommand", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "3_tools@1" },
+        { "command": "claudeAccounts.revealFolder", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "3_tools@2" },
+        { "command": "claudeAccounts.rename", "when": "view == claudeAccounts.list && viewItem =~ /^account/", "group": "4_edit@1" },
+        { "command": "claudeAccounts.remove", "when": "view == claudeAccounts.list && viewItem =~ /^account/ && viewItem != account.default && viewItem != account.default.active", "group": "4_edit@2" }
+      ],
+      "commandPalette": [
+        { "command": "claudeAccounts.makeActive", "when": "false" },
+        { "command": "claudeAccounts.revealFolder", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "Claude Code Accounts",
+      "properties": {
+        "claudeAccounts.profilesRoot": {
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
           "type": "string",
           "default": "~/.claude-accounts",
           "description": "Folder where per-account Claude Code config directories are created."
         },
+<<<<<<< HEAD
         "switchboard.claudeCommand": {
+=======
+        "claudeAccounts.claudeCommand": {
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
           "type": "string",
           "default": "claude",
           "description": "Command used to launch Claude Code (e.g. 'claude' or a full path)."
         },
+<<<<<<< HEAD
         "switchboard.applyToAllTerminals": {
+=======
+        "claudeAccounts.applyToAllTerminals": {
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
           "type": "boolean",
           "default": true,
           "description": "Set CLAUDE_CONFIG_DIR for the active account in every new VS Code terminal, so typing 'claude' anywhere uses that account."
         },
+<<<<<<< HEAD
         "switchboard.sharedSource": {
+=======
+        "claudeAccounts.sharedSource": {
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
           "type": "string",
           "default": "~/.claude",
           "description": "Folder whose shared items (see 'sharedItems') are linked into every account."
         },
+<<<<<<< HEAD
         "switchboard.sharedItems": {
           "type": "array",
           "items": {
@@ -335,14 +429,34 @@
         ]
       }
     ]
+=======
+        "claudeAccounts.sharedItems": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["CLAUDE.md", "commands", "agents", "skills", "output-styles"],
+          "description": "Files/folders from 'sharedSource' to link into each account so your setup is the same everywhere. Logins and history are never shared."
+        },
+        "claudeAccounts.autoSyncShared": {
+          "type": "boolean",
+          "default": true,
+          "description": "Link shared items automatically when a new account is created."
+        }
+      }
+    }
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   },
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
+<<<<<<< HEAD
     "test": "npm run compile && node out/test/shell.test.js && node test/integration.js",
     "configure": "node scripts/configure.js",
     "package": "vsce package",
     "vscode:prepublish": "npm run compile"
+=======
+    "test": "npm run compile && node out/test/shell.test.js",
+    "package": "vsce package"
+>>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
