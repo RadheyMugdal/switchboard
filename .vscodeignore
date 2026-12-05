@@ -1,0 +1,13 @@
+src/**
+test/**
+scripts/**
+out/test/**
+.github/**
+media/screenshots/**
+**/*.map
+**/*.ts
+tsconfig.json
+node_modules/**
+*.vsix
+.gitignore
+PUBLISHING.md

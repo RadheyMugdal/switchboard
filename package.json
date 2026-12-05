@@ -1,0 +1,353 @@
+{
+  "name": "switchboard-claude-code",
+  "displayName": "Switchboard: Account Switcher for Claude Code",
+  "description": "Sign in to several Claude Code accounts and switch between them in one click. Separate logins and history, shared setup, colored terminals. Unofficial, not affiliated with Anthropic.",
+  "version": "1.0.0",
+  "publisher": "YOUR_PUBLISHER_ID",
+  "author": {
+    "name": "YOUR_NAME"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1E1B3A",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code/issues"
+  },
+  "homepage": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code#readme",
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "claude code",
+    "claude",
+    "accounts",
+    "account switcher",
+    "multiple accounts",
+    "profiles",
+    "CLAUDE_CONFIG_DIR",
+    "anthropic"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "switchboard.addAccount",
+        "title": "Add Account",
+        "category": "Switchboard",
+        "icon": "$(add)"
+      },
+      {
+        "command": "switchboard.switchAccount",
+        "title": "Switch Account",
+        "category": "Switchboard",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "switchboard.openTerminal",
+        "title": "Open Claude Code (Active Account)",
+        "category": "Switchboard",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "switchboard.openTerminalFor",
+        "title": "Open Claude Code With Account…",
+        "category": "Switchboard",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "switchboard.signIn",
+        "title": "Sign In / Re-authenticate",
+        "category": "Switchboard",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "switchboard.makeActive",
+        "title": "Make Active Account",
+        "category": "Switchboard",
+        "icon": "$(check)"
+      },
+      {
+        "command": "switchboard.setWorkspaceAccount",
+        "title": "Use Account for This Workspace",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.clearWorkspaceAccount",
+        "title": "Clear Workspace Account Override",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.rename",
+        "title": "Rename Account",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.remove",
+        "title": "Remove Account",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.revealFolder",
+        "title": "Reveal Config Folder",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.copyLaunchCommand",
+        "title": "Copy Launch Command",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.syncShared",
+        "title": "Sync Shared Config (CLAUDE.md, commands, agents…)",
+        "category": "Switchboard",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "switchboard.checkHealth",
+        "title": "Check Account Health",
+        "category": "Switchboard",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "switchboard.refresh",
+        "title": "Refresh",
+        "category": "Switchboard",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "switchboard.toggleChatPanel",
+        "title": "Toggle: Use Active Account in Claude Code Chat Panel",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.showPanel",
+        "title": "Show Accounts",
+        "category": "Switchboard",
+        "icon": "$(account)"
+      },
+      {
+        "command": "switchboard.openWalkthrough",
+        "title": "Get Started",
+        "category": "Switchboard"
+      },
+      {
+        "command": "switchboard.importExisting",
+        "title": "Find Existing Account Folders",
+        "category": "Switchboard"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "switchboard",
+          "title": "Switchboard",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "switchboard": [
+        {
+          "type": "webview",
+          "id": "switchboard.panel",
+          "name": "Accounts"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "switchboard.addAccount",
+          "when": "view == switchboard.panel",
+          "group": "navigation@1"
+        },
+        {
+          "command": "switchboard.openTerminal",
+          "when": "view == switchboard.panel",
+          "group": "navigation@2"
+        },
+        {
+          "command": "switchboard.refresh",
+          "when": "view == switchboard.panel",
+          "group": "navigation@3"
+        },
+        {
+          "command": "switchboard.syncShared",
+          "when": "view == switchboard.panel",
+          "group": "more@1"
+        },
+        {
+          "command": "switchboard.checkHealth",
+          "when": "view == switchboard.panel",
+          "group": "more@2"
+        },
+        {
+          "command": "switchboard.clearWorkspaceAccount",
+          "when": "view == switchboard.panel",
+          "group": "more@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "switchboard.makeActive",
+          "when": "false"
+        },
+        {
+          "command": "switchboard.revealFolder",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Switchboard",
+      "properties": {
+        "switchboard.profilesRoot": {
+          "type": "string",
+          "default": "~/.claude-accounts",
+          "description": "Folder where per-account Claude Code config directories are created."
+        },
+        "switchboard.claudeCommand": {
+          "type": "string",
+          "default": "claude",
+          "description": "Command used to launch Claude Code (e.g. 'claude' or a full path)."
+        },
+        "switchboard.applyToAllTerminals": {
+          "type": "boolean",
+          "default": true,
+          "description": "Set CLAUDE_CONFIG_DIR for the active account in every new VS Code terminal, so typing 'claude' anywhere uses that account."
+        },
+        "switchboard.sharedSource": {
+          "type": "string",
+          "default": "~/.claude",
+          "description": "Folder whose shared items (see 'sharedItems') are linked into every account."
+        },
+        "switchboard.sharedItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "CLAUDE.md",
+            "commands",
+            "agents",
+            "skills",
+            "output-styles"
+          ],
+          "description": "Files/folders from 'sharedSource' to link into each account so your setup is the same everywhere. Logins and history are never shared."
+        },
+        "switchboard.autoSyncShared": {
+          "type": "boolean",
+          "default": true,
+          "description": "Link shared items automatically when a new account is created."
+        },
+        "switchboard.syncChatPanel": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also point Anthropic's **Claude Code** chat panel at the active account (writes `CLAUDE_CONFIG_DIR` into `claudeCode.environmentVariables`). Switching accounts then needs a window reload. Experimental."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "switchboard.switchAccount",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "getStarted",
+        "title": "Get started with Switchboard",
+        "description": "Use more than one Claude Code account in VS Code, and switch in one click.",
+        "steps": [
+          {
+            "id": "open",
+            "title": "Open Switchboard",
+            "description": "Your accounts live in the Switchboard sidebar. Your current Claude Code login is already there as **Default**.\n[Open Switchboard](command:switchboard.showPanel)",
+            "media": {
+              "image": "media/walkthrough/panel.png",
+              "altText": "The Switchboard sidebar"
+            },
+            "completionEvents": [
+              "onView:switchboard.panel"
+            ]
+          },
+          {
+            "id": "add",
+            "title": "Add a second account",
+            "description": "Give it a name like Work or Personal and pick a color. Each account gets its own login, history and settings.\n[Add Account](command:switchboard.addAccount)",
+            "media": {
+              "image": "media/walkthrough/add.png",
+              "altText": "Adding an account"
+            },
+            "completionEvents": [
+              "onCommand:switchboard.addAccount"
+            ]
+          },
+          {
+            "id": "signin",
+            "title": "Sign in",
+            "description": "A terminal opens with Claude Code. Finish the browser login with your **other** Claude login. The card updates as soon as you're signed in.\n[Sign In](command:switchboard.signIn)",
+            "media": {
+              "image": "media/walkthrough/panel.png",
+              "altText": "Signed-in account card"
+            },
+            "completionEvents": [
+              "onContext:switchboard.hasSecondSignedIn"
+            ]
+          },
+          {
+            "id": "switch",
+            "title": "Switch accounts",
+            "description": "Click **Claude:** in the status bar, press `Ctrl+Alt+A` (`Cmd+Alt+A` on Mac), or click an account card. New terminals use the active account; open one terminal per account to run them side by side.\n[Switch Account](command:switchboard.switchAccount)",
+            "media": {
+              "image": "media/walkthrough/menu.png",
+              "altText": "Account menu"
+            },
+            "completionEvents": [
+              "onCommand:switchboard.switchAccount"
+            ]
+          },
+          {
+            "id": "chat",
+            "title": "Optional: Claude Code chat panel",
+            "description": "Turn on **Claude Code chat panel** in the top card to make Anthropic's chat panel follow your active account. Switching then needs a window reload. Beta.\n[Show Switchboard](command:switchboard.showPanel)",
+            "media": {
+              "image": "media/walkthrough/chat.png",
+              "altText": "Chat panel switch"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node out/test/shell.test.js && node test/integration.js",
+    "configure": "node scripts/configure.js",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.4.0"
+  }
+}

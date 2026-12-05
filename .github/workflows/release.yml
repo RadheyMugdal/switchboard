@@ -1,0 +1,45 @@
+# Publishes to the VS Code Marketplace and Open VSX when you push a tag like v1.0.0.
+# One-time setup is described in PUBLISHING.md.
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # create the GitHub release
+  id-token: write   # Marketplace Trusted Publishing (OIDC), no stored token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Check tag matches package.json version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != package.json v$v"; exit 1; }
+
+      - name: Package
+        run: npx @vscode/vsce@latest package -o switchboard.vsix
+
+      - name: Publish to VS Code Marketplace
+        run: npx @vscode/vsce@latest publish --oidc --packagePath switchboard.vsix
+
+      - name: Publish to Open VSX
+        if: ${{ env.OVSX_PAT != '' }}
+        run: npx ovsx@latest publish switchboard.vsix -p "$OVSX_PAT"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" switchboard.vsix --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
