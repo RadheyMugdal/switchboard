@@ -3,9 +3,9 @@
   "displayName": "Switchboard: Account Switcher for Claude Code",
   "description": "Sign in to several Claude Code accounts and switch between them in one click. Separate logins and history, shared setup, colored terminals. Unofficial, not affiliated with Anthropic.",
   "version": "1.0.0",
-  "publisher": "YOUR_PUBLISHER_ID",
+  "publisher": "Radhemugdal",
   "author": {
-    "name": "YOUR_NAME"
+    "name": "Radhe mugdal"
   },
   "license": "MIT",
   "icon": "media/icon.png",
@@ -15,12 +15,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code.git"
+    "url": "https://github.com/RadheyMugdal/switchboard.git"
   },
   "bugs": {
-    "url": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code/issues"
+    "url": "https://github.com/RadheyMugdal/switchboard/issues"
   },
-  "homepage": "https://github.com/YOUR_GITHUB_USER/switchboard-claude-code#readme",
+  "homepage": "https://github.com/RadheyMugdal/switchboard#readme",
   "pricing": "Free",
   "engines": {
     "vscode": "^1.85.0"
