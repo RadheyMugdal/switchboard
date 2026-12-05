@@ -1,5 +1,4 @@
 src/**
-<<<<<<< HEAD
 test/**
 scripts/**
 out/test/**
@@ -7,15 +6,10 @@ out/test/**
 media/screenshots/**
 **/*.map
 **/*.ts
-=======
-out/test/**
-**/*.map
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 tsconfig.json
 node_modules/**
 *.vsix
 .gitignore
-<<<<<<< HEAD
 PUBLISHING.md
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
+website/**
+deploy-website.cmd

@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-<<<<<<< HEAD
 import * as path from 'path';
 import { Account, AccountStore, DEFAULT_ID, readStatus } from './accounts';
 import { AccountsPanel, PanelMessage } from './panel';
@@ -33,21 +32,10 @@ let signInTimer: NodeJS.Timeout | undefined;
 /** Result of checking whether the claude CLI can be run. */
 let cliStatus: 'ok' | 'missing' | 'checking' = 'checking';
 let cliVersion = '';
-=======
-import { Account, AccountStore, DEFAULT_ID, readStatus } from './accounts';
-import { AccountItem, AccountsTree } from './tree';
-import { buildLaunchCommand, detectShell } from './shell';
-import { checkAccount, claudeVersion, linkShared } from './shared';
-
-let store: AccountStore;
-let statusBar: vscode.StatusBarItem;
-let ctxRef: vscode.ExtensionContext;
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 
 export function activate(context: vscode.ExtensionContext): void {
   ctxRef = context;
   store = new AccountStore(context);
-<<<<<<< HEAD
   panel = new AccountsPanel(
     context.extensionUri,
     store,
@@ -68,19 +56,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   statusBar.command = 'switchboard.switchAccount';
-=======
-  const tree = new AccountsTree(store);
-  const view = vscode.window.createTreeView('claudeAccounts.list', { treeDataProvider: tree, showCollapseAll: false });
-
-  statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
-  statusBar.command = 'claudeAccounts.switchAccount';
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   statusBar.show();
 
   const update = () => {
     updateStatusBar();
     applyEnvironment();
-<<<<<<< HEAD
     void syncChatPanel('silent');
     updateContextKeys();
   };
@@ -133,38 +113,11 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     reg('switchboard.setWorkspaceAccount', async (item?: Target) => {
       const acct = toAccount(item) ?? (await pickAccount('Use which account in this workspace?'));
-=======
-  };
-  store.onDidChange(update);
-  update();
-
-  context.subscriptions.push(
-    view,
-    statusBar,
-    reg('claudeAccounts.addAccount', addAccount),
-    reg('claudeAccounts.switchAccount', switchAccount),
-    reg('claudeAccounts.openTerminal', () => openClaude(store.effective())),
-    reg('claudeAccounts.openTerminalFor', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Open Claude Code with which account?'));
-      if (acct) { openClaude(acct); }
-    }),
-    reg('claudeAccounts.signIn', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Sign in to which account?'));
-      if (acct) { signIn(acct); }
-    }),
-    reg('claudeAccounts.makeActive', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Make which account active?'));
-      if (acct) { await makeActive(acct); }
-    }),
-    reg('claudeAccounts.setWorkspaceAccount', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Use which account in this workspace?'));
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
       if (!acct) { return; }
       if (!vscode.workspace.workspaceFolders?.length) {
         vscode.window.showWarningMessage('Open a folder or workspace first to set a per-workspace account.');
         return;
       }
-<<<<<<< HEAD
       await switchTo(acct, 'workspace');
     }),
     reg('switchboard.clearWorkspaceAccount', async () => {
@@ -172,24 +125,12 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     reg('switchboard.rename', async (item?: Target) => {
       const acct = toAccount(item) ?? (await pickAccount('Rename which account?'));
-=======
-      await store.setWorkspaceOverride(acct.id);
-      vscode.window.showInformationMessage(`This workspace now uses "${acct.label}". New terminals here will use it.`);
-    }),
-    reg('claudeAccounts.clearWorkspaceAccount', async () => {
-      await store.setWorkspaceOverride(undefined);
-      vscode.window.showInformationMessage(`Workspace override cleared. Using "${store.globalActive().label}".`);
-    }),
-    reg('claudeAccounts.rename', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Rename which account?'));
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
       if (!acct) { return; }
       const label = await vscode.window.showInputBox({ prompt: 'New name', value: acct.label, validateInput: validateLabel });
       if (label && label.trim() !== acct.label) {
         await guard(() => store.rename(acct.id, label.trim()));
       }
     }),
-<<<<<<< HEAD
     reg('switchboard.remove', removeAccount),
     reg('switchboard.revealFolder', async (item?: Target) => {
       const acct = toAccount(item) ?? store.effective();
@@ -197,21 +138,11 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     reg('switchboard.copyLaunchCommand', async (item?: Target) => {
       const acct = toAccount(item) ?? (await pickAccount('Copy launch command for which account?'));
-=======
-    reg('claudeAccounts.remove', removeAccount),
-    reg('claudeAccounts.revealFolder', async (item?: AccountItem) => {
-      const acct = item?.account ?? store.effective();
-      await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(acct.dir));
-    }),
-    reg('claudeAccounts.copyLaunchCommand', async (item?: AccountItem) => {
-      const acct = item?.account ?? (await pickAccount('Copy launch command for which account?'));
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
       if (!acct) { return; }
       const cmd = buildLaunchCommand(currentShell(), acct.isDefault ? undefined : acct.dir, claudeCmd());
       await vscode.env.clipboard.writeText(cmd);
       vscode.window.showInformationMessage(`Copied: ${cmd}`);
     }),
-<<<<<<< HEAD
     reg('switchboard.syncShared', syncSharedAll),
     reg('switchboard.toggleChatPanel', toggleChatPanel),
     reg('switchboard.reloadWindow', () => vscode.commands.executeCommand('workbench.action.reloadWindow')),
@@ -224,16 +155,6 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration(e => {
       if (e.affectsConfiguration('switchboard')) { update(); }
       if (e.affectsConfiguration('claudeCode.environmentVariables')) { panel.post(); }
-=======
-    reg('claudeAccounts.syncShared', syncSharedAll),
-    reg('claudeAccounts.checkHealth', checkHealth),
-    reg('claudeAccounts.refresh', () => store.refresh()),
-    // Refresh sign-in status after a Claude terminal closes (e.g. after /login).
-    vscode.window.onDidCloseTerminal(() => store.refresh()),
-    vscode.window.onDidChangeWindowState(s => { if (s.focused) { store.refresh(); } }),
-    vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration('claudeAccounts')) { update(); }
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     }),
   );
 
@@ -249,11 +170,7 @@ function reg(id: string, fn: (...args: any[]) => unknown): vscode.Disposable {
     try {
       await fn(...args);
     } catch (e) {
-<<<<<<< HEAD
       vscode.window.showErrorMessage(`Switchboard: ${(e as Error).message}`);
-=======
-      vscode.window.showErrorMessage(`Claude Accounts: ${(e as Error).message}`);
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     }
   });
 }
@@ -267,11 +184,7 @@ async function guard(fn: () => Promise<unknown>): Promise<void> {
 }
 
 function cfg() {
-<<<<<<< HEAD
   return vscode.workspace.getConfiguration('switchboard');
-=======
-  return vscode.workspace.getConfiguration('claudeAccounts');
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 }
 
 function claudeCmd(): string {
@@ -312,12 +225,8 @@ function updateStatusBar(): void {
   const eff = store.effective();
   const ws = store.workspaceOverride();
   const s = readStatus(eff);
-<<<<<<< HEAD
   statusBar.text = `$(circle-filled) Claude: ${eff.label}${ws ? ' $(pinned)' : ''}`;
   statusBar.color = s.signedIn === false ? undefined : colorFor(eff.color, store.list().findIndex(a => a.id === eff.id)).hex;
-=======
-  statusBar.text = `$(account) Claude: ${eff.label}${ws ? ' $(folder)' : ''}`;
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   const md = new vscode.MarkdownString(undefined, true);
   md.appendMarkdown(`**Claude Code account:** ${eff.label}\n\n`);
   if (s.email) { md.appendMarkdown(`${s.email}\n\n`); }
@@ -348,26 +257,19 @@ function openClaude(acct: Account, extraArgs = ''): vscode.Terminal {
   const term = vscode.window.createTerminal({
     name: `Claude · ${acct.label}`,
     iconPath: new vscode.ThemeIcon('sparkle'),
-<<<<<<< HEAD
     color: new vscode.ThemeColor(colorFor(acct.color, store.list().findIndex(a => a.id === acct.id)).ansi),
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     env: { CLAUDE_CONFIG_DIR: dir ?? null } as { [k: string]: string | null },
     cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
   });
   const cmd = extraArgs ? `${claudeCmd()} ${extraArgs}` : claudeCmd();
   term.sendText(buildLaunchCommand(currentShell(), dir, cmd), true);
   term.show();
-<<<<<<< HEAD
   running.set(term, acct.id);
   panel?.post();
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   return term;
 }
 
 function signIn(acct: Account): void {
-<<<<<<< HEAD
   const s = readStatus(acct);
   // Already signed in: run /login so the user can change which login this account uses.
   openClaude(acct, s.signedIn === true ? '/login' : '');
@@ -585,39 +487,17 @@ async function toggleChatPanel(): Promise<void> {
       if (pick === 'Reload Window') { await vscode.commands.executeCommand('workbench.action.reloadWindow'); }
     }
   }
-=======
-  openClaude(acct);
-  const s = readStatus(acct);
-  vscode.window.showInformationMessage(
-    s.signedIn === true
-      ? `"${acct.label}" is already signed in${s.email ? ` as ${s.email}` : ''}. To change login, type /login in the terminal.`
-      : `Finish signing in to "${acct.label}" in the terminal (pick "Claude account" and complete the browser login). Use a different Claude account for each profile.`,
-  );
-}
-
-async function makeActive(acct: Account): Promise<void> {
-  await store.setGlobalActive(acct.id);
-  const ws = store.workspaceOverride();
-  const note = ws && ws.id !== acct.id ? ` (this workspace still uses "${ws.label}")` : '';
-  vscode.window.showInformationMessage(`Active Claude account: ${acct.label}${note}. New terminals will use it.`);
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 }
 
 // ---------- commands ----------
 
-<<<<<<< HEAD
 async function addAccount(presetLabel?: string, presetColor?: string, signInNow = false): Promise<void> {
   const label = presetLabel ?? await vscode.window.showInputBox({
-=======
-async function addAccount(): Promise<void> {
-  const label = await vscode.window.showInputBox({
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     title: 'Add Claude Code account',
     prompt: 'Name for this account (e.g. Work, Personal, Client A)',
     validateInput: validateLabel,
   });
   if (!label) { return; }
-<<<<<<< HEAD
   const err = validateLabel(label);
   if (err) { throw new Error(err); }
   const color = presetColor ?? nextColor(store.list().map((a, i) => colorFor(a.color, i).key));
@@ -628,11 +508,6 @@ async function addAccount(): Promise<void> {
   if (signInNow) {
     signIn(acct);
     return;
-=======
-  const acct = await store.create(label.trim());
-  if (cfg().get<boolean>('autoSyncShared', true)) {
-    await linkShared(acct, cfg().get<string>('sharedSource') || '~/.claude', cfg().get<string[]>('sharedItems') || []);
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   }
   const choice = await vscode.window.showInformationMessage(
     `Account "${acct.label}" created. Sign in now?`,
@@ -660,7 +535,6 @@ async function switchAccount(): Promise<void> {
   const pick = await vscode.window.showQuickPick(items, { placeHolder: `Active: ${eff.label}. Pick an account to make active.` });
   if (!pick) { return; }
   if (pick.action === 'add') { return addAccount(); }
-<<<<<<< HEAD
   if (pick.action === 'clearWs') { return switchTo(store.globalActive(), 'clearWorkspace'); }
   if (pick.account) {
     // In a pinned workspace, switching changes that workspace's account.
@@ -670,22 +544,6 @@ async function switchAccount(): Promise<void> {
 
 async function removeAccount(item?: Target): Promise<void> {
   const acct = toAccount(item) ?? (await pickAccount('Remove which account?'));
-=======
-  if (pick.action === 'clearWs') { return store.setWorkspaceOverride(undefined); }
-  if (pick.account) {
-    if (ws) {
-      // Respect the user's intent: switching from the status bar in an overridden
-      // workspace changes that workspace's account.
-      await store.setWorkspaceOverride(pick.account.id);
-    } else {
-      await makeActive(pick.account);
-    }
-  }
-}
-
-async function removeAccount(item?: AccountItem): Promise<void> {
-  const acct = item?.account ?? (await pickAccount('Remove which account?'));
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   if (!acct) { return; }
   if (acct.id === DEFAULT_ID) {
     vscode.window.showWarningMessage('The Default account is Claude Code\'s normal setup and can\'t be removed.');
@@ -708,11 +566,7 @@ async function removeAccount(item?: AccountItem): Promise<void> {
 
 async function syncSharedAll(): Promise<void> {
   const src = cfg().get<string>('sharedSource') || '~/.claude';
-<<<<<<< HEAD
   const items = cfg().get<string[]>('sharedItems', DEFAULT_SHARED_ITEMS);
-=======
-  const items = cfg().get<string[]>('sharedItems') || [];
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   const lines: string[] = [];
   for (const a of store.list().filter(x => !x.isDefault)) {
     const r = await linkShared(a, src, items);
@@ -736,18 +590,11 @@ async function syncSharedAll(): Promise<void> {
 async function checkHealth(): Promise<void> {
   const out = getOutput();
   out.clear();
-<<<<<<< HEAD
   out.appendLine('Switchboard: health check');
   out.appendLine('=========================');
   await recheckCli();
   const v = cliVersion;
   out.appendLine(v ? `✔ Claude Code found: ${v}` : `✖ Could not run "${claudeCmd()} --version". Install Claude Code or set switchboard.claudeCommand.`);
-=======
-  out.appendLine('Claude Code Accounts: health check');
-  out.appendLine('==================================');
-  const v = await claudeVersion(claudeCmd());
-  out.appendLine(v ? `✔ Claude Code found: ${v}` : `✖ Could not run "${claudeCmd()} --version". Install Claude Code or set claudeAccounts.claudeCommand.`);
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   out.appendLine(`Shell detected: ${vscode.env.shell || '(unknown)'} → ${currentShell()}`);
   out.appendLine(`Profiles folder: ${store.profilesRoot()}`);
   out.appendLine('');
@@ -777,31 +624,15 @@ async function checkHealth(): Promise<void> {
 let output: vscode.OutputChannel | undefined;
 function getOutput(): vscode.OutputChannel {
   if (!output) {
-<<<<<<< HEAD
     output = vscode.window.createOutputChannel('Switchboard');
-=======
-    output = vscode.window.createOutputChannel('Claude Accounts');
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     ctxRef.subscriptions.push(output);
   }
   return output;
 }
 
 function maybeShowFirstRun(): void {
-<<<<<<< HEAD
   const key = 'switchboard.welcomed';
   if (ctxRef.globalState.get<boolean>(key)) { return; }
   void ctxRef.globalState.update(key, true);
   void openWalkthrough();
-=======
-  const key = 'claudeAccounts.welcomed';
-  if (ctxRef.globalState.get<boolean>(key)) { return; }
-  void ctxRef.globalState.update(key, true);
-  vscode.window
-    .showInformationMessage(
-      'Claude Code Accounts is ready. Your existing login is the "Default" account. Add another account to sign in with a second Claude login.',
-      'Add Account',
-    )
-    .then(c => { if (c) { void vscode.commands.executeCommand('claudeAccounts.addAccount'); } });
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 }

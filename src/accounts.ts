@@ -11,11 +11,8 @@ export interface Account {
   dir: string;
   /** Default account = Claude Code's normal setup; CLAUDE_CONFIG_DIR is left unset. */
   isDefault?: boolean;
-<<<<<<< HEAD
   /** Palette key, see colors.ts */
   color?: string;
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   createdAt: number;
 }
 
@@ -26,15 +23,9 @@ export interface AccountStatus {
   plan?: string;
 }
 
-<<<<<<< HEAD
 const ACCOUNTS_KEY = 'switchboard.accounts';
 const ACTIVE_KEY = 'switchboard.activeId';
 const WORKSPACE_KEY = 'switchboard.workspaceAccountId';
-=======
-const ACCOUNTS_KEY = 'claudeAccounts.accounts';
-const ACTIVE_KEY = 'claudeAccounts.activeId';
-const WORKSPACE_KEY = 'claudeAccounts.workspaceAccountId';
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
 export const DEFAULT_ID = 'default';
 
 export class AccountStore {
@@ -91,19 +82,11 @@ export class AccountStore {
   }
 
   profilesRoot(): string {
-<<<<<<< HEAD
     const cfg = vscode.workspace.getConfiguration('switchboard');
     return expandHome(cfg.get<string>('profilesRoot') || '~/.claude-accounts');
   }
 
   async create(label: string, color?: string): Promise<Account> {
-=======
-    const cfg = vscode.workspace.getConfiguration('claudeAccounts');
-    return expandHome(cfg.get<string>('profilesRoot') || '~/.claude-accounts');
-  }
-
-  async create(label: string): Promise<Account> {
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     const list = this.rawList();
     if (list.some(a => a.label.toLowerCase() === label.toLowerCase())) {
       throw new Error(`An account named "${label}" already exists.`);
@@ -116,18 +99,13 @@ export class AccountStore {
       dir = path.join(root, `${slug}-${n++}`);
     }
     await fs.promises.mkdir(dir, { recursive: true, mode: 0o700 });
-<<<<<<< HEAD
     const acct: Account = { id: `${path.basename(dir)}-${Date.now().toString(36)}`, label, dir, color, createdAt: Date.now() };
-=======
-    const acct: Account = { id: `${path.basename(dir)}-${Date.now().toString(36)}`, label, dir, createdAt: Date.now() };
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
     list.push(acct);
     await this.ctx.globalState.update(ACCOUNTS_KEY, list);
     this._onDidChange.fire();
     return acct;
   }
 
-<<<<<<< HEAD
   /** Register folders under the profiles root that aren't in the list yet (e.g. after reinstalling). */
   async discoverExisting(): Promise<Account[]> {
     const root = this.profilesRoot();
@@ -159,8 +137,6 @@ export class AccountStore {
     return added;
   }
 
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   async rename(id: string, label: string): Promise<void> {
     const list = this.rawList();
     if (list.some(a => a.id !== id && a.label.toLowerCase() === label.toLowerCase())) {
@@ -175,7 +151,6 @@ export class AccountStore {
     this._onDidChange.fire();
   }
 
-<<<<<<< HEAD
   async setColor(id: string, color: string): Promise<void> {
     const list = this.rawList();
     const a = list.find(x => x.id === id);
@@ -187,8 +162,6 @@ export class AccountStore {
     this._onDidChange.fire();
   }
 
-=======
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
   async remove(id: string, deleteFolder: boolean): Promise<void> {
     if (id === DEFAULT_ID) {
       throw new Error('The default account cannot be removed.');

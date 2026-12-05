@@ -1,5 +1,1 @@
-<<<<<<< HEAD
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="18" height="6" rx="3"/><circle cx="7" cy="7.5" r="1.6" fill="currentColor"/><rect x="3" y="13.5" width="18" height="6" rx="3"/><circle cx="17" cy="16.5" r="1.6" fill="currentColor"/></svg>
-=======
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="7" r="2.6"/><path d="M15.5 12.3c2.6-.3 4.7 1.4 5 4.7"/></svg>
->>>>>>> 00f0bf0a5a8ec3c435c4eee430b26f134982da70
