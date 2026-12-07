@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Same as 1.1.0, rebuilt so it installs over the earlier 1.1.0 test build.
+
 ## 1.1.0
 
 - **Open in Claude Code chat:** every account can now open in Anthropic's Claude Code chat panel as well as a terminal, from the chat button in the top card or an account's ⋯ menu. Picking another account reloads the window once and opens the chat when it's back.

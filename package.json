@@ -2,7 +2,7 @@
   "name": "switchboard-claude-code",
   "displayName": "Switchboard: Account Switcher for Claude Code",
   "description": "Sign in to several Claude Code accounts and switch between them in one click. Separate logins and history, shared setup, colored terminals. Unofficial, not affiliated with Anthropic.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "Radhemugdal",
   "author": {
     "name": "Radhey Mugdal"
