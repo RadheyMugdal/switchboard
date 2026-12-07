@@ -137,8 +137,14 @@
       note = h('div', { class: 'chat-note warn' },
         h('span', {}, `Reload to switch the chat panel to ${a.label}`),
         h('button', { class: 'btn mini', onclick: () => send({ type: 'reload' }) }, icon('reload'), 'Reload'));
+    } else if (c.enabled && c.check === 'other') {
+      note = h('div', { class: 'chat-note warn' },
+        h('span', {}, `Chat panel is still on ${c.actualLabel}`),
+        h('button', { class: 'btn mini', onclick: () => send({ type: 'reload' }) }, icon('reload'), 'Reload'));
+    } else if (c.enabled && c.check === 'confirmed') {
+      note = h('div', { class: 'chat-note ok' }, icon('check'), 'Chat panel is on this account');
     } else if (c.enabled) {
-      note = h('div', { class: 'chat-note ok' }, icon('check'), 'Chat panel is using this account');
+      note = h('div', { class: 'chat-note muted' }, 'Chat panel follows this account');
     } else {
       note = h('div', { class: 'chat-note muted' }, 'Off: the chat panel keeps its own login');
     }
@@ -146,7 +152,6 @@
       h('div', { class: 'chat-head' },
         icon('chat'),
         h('span', { class: 'chat-title' }, 'Claude Code chat panel'),
-        h('span', { class: 'exp' }, 'beta'),
         toggle),
       note);
   }

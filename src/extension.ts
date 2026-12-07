@@ -4,6 +4,7 @@ import { Account, AccountStore, DEFAULT_ID, readStatus } from './accounts';
 import { AccountsPanel, PanelMessage } from './panel';
 import { colorFor, nextColor } from './colors';
 import { applyToChatPanel, claudeExtensionInstalled, currentChatDir, removeFromChatPanel } from './chatPanel';
+import { findChatLock } from './chatVerify';
 
 /** Commands may be called with an Account (from the panel), nothing (palette) or a legacy {account}. */
 type Target = Account | { account: Account } | undefined;
@@ -26,6 +27,10 @@ const running = new Map<vscode.Terminal, string>();
 let chatReloadPending = false;
 /** Account id the chat panel was started with in this window (captured at activation). */
 let chatStartedWith: string | undefined;
+/** Which account the chat panel really started with, from its lock file (see chatVerify.ts). */
+let chatCheck: { state: 'confirmed' | 'other' | 'unknown'; actualLabel?: string } = { state: 'unknown' };
+let chatCheckTimer: NodeJS.Timeout | undefined;
+const activatedAt = Date.now();
 /** Accounts we're waiting on to finish signing in → when we started waiting and the email before. */
 const pendingSignIn = new Map<string, { since: number; before?: string }>();
 let signInTimer: NodeJS.Timeout | undefined;
@@ -45,6 +50,8 @@ export function activate(context: vscode.ExtensionContext): void {
       installed: claudeExtensionInstalled(),
       enabled: chatSyncEnabled(),
       pendingReload: chatReloadPending,
+      check: chatCheck.state,
+      actualLabel: chatCheck.actualLabel,
     }),
     () => ({
       cli: cliStatus,
@@ -72,6 +79,7 @@ export function activate(context: vscode.ExtensionContext): void {
   chatStartedWith = startDir ? (store.list().find(a => !a.isDefault && a.dir === startDir)?.id ?? 'unknown') : DEFAULT_ID;
   // On startup, quietly re-apply (the Claude Code extension has been seen to drop this setting).
   void syncChatPanel('startup');
+  startChatCheck();
   updateContextKeys();
   void recheckCli();
   // Pick up account folders that exist on disk but aren't listed (e.g. after reinstalling).
@@ -341,6 +349,7 @@ async function switchTo(acct: Account, scope: 'global' | 'workspace' | 'clearWor
     await vscode.commands.executeCommand('workbench.action.reloadWindow');
     return;
   }
+  void offerChatPanel(store.effective());
   const ws = store.workspaceOverride();
   const note = scope === 'global' && ws && ws.id !== acct.id ? ` (this workspace stays on ${ws.label})` : '';
   vscode.window.setStatusBarMessage(`$(pass-filled) Switched to ${scope === 'clearWorkspace' ? next.label : acct.label}${note}`, 4000);
@@ -423,7 +432,7 @@ async function handlePanelMessage(m: PanelMessage): Promise<void> {
     case 'add': await addAccount(m.label, m.color, true); break;
     case 'switch': await switchAccount(); break;
     case 'sync': await syncSharedAll(); break;
-    case 'health': await checkHealth(); break;
+    case 'health': await checkHealth(); checkChatPanel(); break;
     case 'settings': await vscode.commands.executeCommand('workbench.action.openSettings', 'switchboard'); break;
     case 'toggleChatPanel': await toggleChatPanel(); break;
     case 'reload': await vscode.commands.executeCommand('workbench.action.reloadWindow'); break;
@@ -465,6 +474,67 @@ async function syncChatPanel(mode: 'startup' | 'silent'): Promise<void> {
   }
 }
 
+/**
+ * Confirm which account the chat panel in this window really started with, by finding the
+ * lock file Anthropic's extension writes under the account's folder. Only positive evidence
+ * counts: a lock in ~/.claude proves nothing, because older versions always wrote it there.
+ */
+function checkChatPanel(): void {
+  if (!chatSyncEnabled() || !claudeExtensionInstalled()) {
+    chatCheck = { state: 'unknown' };
+    return;
+  }
+  const accounts = store.list().filter(a => !a.isDefault);
+  const folders = (vscode.workspace.workspaceFolders ?? []).map(f => f.uri.fsPath);
+  const hit = findChatLock(accounts.map(a => a.dir), folders, activatedAt);
+  const prev = chatCheck.state;
+  const started = store.list().find(a => a.id === chatStartedWith);
+  if (!hit) {
+    chatCheck = { state: 'unknown' };
+  } else if (started && !started.isDefault && path.resolve(hit.dir) === path.resolve(started.dir)) {
+    chatCheck = { state: 'confirmed' };
+  } else {
+    const actual = accounts.find(a => path.resolve(a.dir) === path.resolve(hit.dir));
+    chatCheck = { state: 'other', actualLabel: actual?.label ?? path.basename(hit.dir) };
+  }
+  if (chatCheck.state !== prev) { panel?.post(); }
+}
+
+/** The chat panel starts lazily, so keep looking for a few minutes after the window opens. */
+function startChatCheck(): void {
+  checkChatPanel();
+  let tries = 0;
+  chatCheckTimer = setInterval(() => {
+    checkChatPanel();
+    if (chatCheck.state !== 'unknown' || ++tries >= 60) {
+      clearInterval(chatCheckTimer!);
+      chatCheckTimer = undefined;
+    }
+  }, 5000);
+  ctxRef.subscriptions.push({ dispose: () => chatCheckTimer && clearInterval(chatCheckTimer) });
+}
+
+const CHAT_OFFER_KEY = 'switchboard.chatPanelOffered';
+
+/** After the first switch, offer once to make the chat panel follow accounts too. */
+async function offerChatPanel(acct: Account): Promise<void> {
+  if (chatSyncEnabled() || !claudeExtensionInstalled() || ctxRef.globalState.get<boolean>(CHAT_OFFER_KEY)) { return; }
+  await ctxRef.globalState.update(CHAT_OFFER_KEY, true);
+  const pick = await vscode.window.showInformationMessage(
+    `Use "${acct.label}" in the Claude Code chat panel too? It will follow whichever account you pick here.`,
+    'Turn On', 'Not Now',
+  );
+  if (pick !== 'Turn On') { return; }
+  await toggleChatPanel();
+  if (chatReloadPending) {
+    const r = await vscode.window.showInformationMessage(
+      `Reload the window to start the chat panel on "${acct.label}". Your conversations stay with each account.`,
+      'Reload Window', 'Later',
+    );
+    if (r === 'Reload Window') { await vscode.commands.executeCommand('workbench.action.reloadWindow'); }
+  }
+}
+
 async function toggleChatPanel(): Promise<void> {
   const on = !chatSyncEnabled();
   if (on && !claudeExtensionInstalled()) {
@@ -477,6 +547,7 @@ async function toggleChatPanel(): Promise<void> {
   await cfg().update('syncChatPanel', on, vscode.ConfigurationTarget.Global);
   if (on) {
     await syncChatPanel('silent');
+    checkChatPanel();
   } else {
     const changed = await removeFromChatPanel();
     chatReloadPending = changed && chatStartedWith !== DEFAULT_ID;

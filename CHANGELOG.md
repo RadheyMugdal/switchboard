@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Claude Code chat panel support is no longer beta. Anthropic now documents the `CLAUDE_CONFIG_DIR` entry it relies on.
+- The card now shows which account the chat panel really started with, and warns with a reload button if it is still on another account.
+- After your first switch, Switchboard offers once to make the chat panel follow your account.
+- Always writes a full path for the chat panel, since it ignores `~` and relative paths.
+
 ## 1.0.1
 
 - Corrected the author name to Radhey Mugdal.

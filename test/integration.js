@@ -140,11 +140,20 @@ const acct = (label) => lastState.accounts.find((a) => a.label === label);
   assert.ok(log.statusMsgs.some((m) => m.includes('Work signed in as me@company.dev')), 'sign-in confirmed in status bar');
 
   // 4. Make Work active -> terminals get CLAUDE_CONFIG_DIR, no chat prompt (feature off)
+  //    The first switch offers the chat panel once; "Not Now" leaves it off.
   const modalsBefore = log.info.length;
+  answers.info.push('Not Now');
   await ui({ type: 'makeActive', id: work.id });
+  await sleep(20);
   assert.strictEqual(envColl.vars.get('CLAUDE_CONFIG_DIR'), work.dir);
-  assert.strictEqual(log.info.length, modalsBefore, 'no popup when switching');
+  assert.strictEqual(log.info.length, modalsBefore + 1, 'one offer after the first switch');
+  assert.ok(log.info.at(-1).includes('Claude Code chat panel too'));
+  assert.ok(!settings.global['switchboard.syncChatPanel'], 'Not Now keeps it off');
   assert.ok(acct('Work').isEffective);
+  await ui({ type: 'makeActive', id: 'default' });
+  await ui({ type: 'makeActive', id: work.id });
+  await sleep(20);
+  assert.strictEqual(log.info.length, modalsBefore + 1, 'never offered twice');
 
   // 5. Turn on chat panel sync -> claudeCode.environmentVariables gets Work, other entries kept
   settings.global['claudeCode.environmentVariables'] = [{ name: 'FOO', value: 'bar' }];
@@ -160,6 +169,22 @@ const acct = (label) => lastState.accounts.find((a) => a.label === label);
   assert.ok(!envColl.vars.has('CLAUDE_CONFIG_DIR'), 'default account leaves the variable unset');
   assert.deepStrictEqual(settings.global['claudeCode.environmentVariables'], [{ name: 'FOO', value: 'bar' }]);
   assert.ok(!lastState.chat.pendingReload);
+
+  //    Lock-file check: this window started on Default, so a lock under Work for our pid
+  //    means the chat panel is on another account; a lock only in ~/.claude proves nothing.
+  fs.mkdirSync(path.join(HOME, '.claude', 'ide'), { recursive: true });
+  fs.writeFileSync(path.join(HOME, '.claude', 'ide', '1111.lock'), JSON.stringify({ pid: process.pid, workspaceFolders: [], authToken: 'secret' }));
+  await ui({ type: 'health' });
+  assert.strictEqual(lastState.chat.check, 'unknown', 'a lock in ~/.claude is not evidence');
+  fs.mkdirSync(path.join(work.dir, 'ide'), { recursive: true });
+  fs.writeFileSync(path.join(work.dir, 'ide', '2222.lock'), JSON.stringify({ pid: process.pid, workspaceFolders: [], authToken: 'secret' }));
+  await ui({ type: 'health' });
+  assert.strictEqual(lastState.chat.check, 'other');
+  assert.strictEqual(lastState.chat.actualLabel, 'Work');
+  assert.ok(!JSON.stringify(lastState).includes('secret'), 'token never reaches the panel');
+  fs.rmSync(path.join(work.dir, 'ide'), { recursive: true });
+  await ui({ type: 'health' });
+  assert.strictEqual(lastState.chat.check, 'unknown');
 
   // 7. Switching to Work now needs a reload -> ONE confirmation; cancelling changes nothing
   answers.modal.push(undefined);
@@ -208,7 +233,7 @@ const acct = (label) => lastState.accounts.find((a) => a.label === label);
   assert.strictEqual(settings.workspace['claudeCode.environmentVariables'], undefined);
 
   assert.deepStrictEqual(log.errors, [], 'no error popups');
-  console.log('Integration test passed (12 scenarios).');
+  console.log('Integration test passed (14 scenarios).');
   context.subscriptions.forEach((d) => d.dispose && d.dispose());
   process.exit(0);
 })().catch((e) => { console.error(e); console.error('errors:', log.errors); process.exit(1); });

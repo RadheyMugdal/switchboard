@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
 import { Account } from './accounts';
 
 /**
@@ -8,6 +9,8 @@ import { Account } from './accounts';
  * { name, value } objects, when it starts Claude Code. We manage only the
  * CLAUDE_CONFIG_DIR entry in that array and leave everything else untouched.
  * The panel reads the setting when it starts, so a window reload is needed.
+ * Anthropic documents this entry and applies it only when the value is an absolute path
+ * (no ~, nothing relative), so we always write a fully resolved path.
  */
 
 export const CLAUDE_EXT_IDS = ['anthropic.claude-code'];
@@ -44,7 +47,8 @@ export function currentChatDir(): string {
  * @param workspaceScoped write to workspace settings (per-workspace account) instead of user settings.
  */
 export async function applyToChatPanel(acct: Account, workspaceScoped: boolean): Promise<boolean> {
-  const want = acct.isDefault ? '' : acct.dir;
+  const want = acct.isDefault ? '' : path.resolve(acct.dir);
+  if (want && !path.isAbsolute(want)) { throw new Error(`"${acct.dir}" is not an absolute path`); }
   const hasWs = !!vscode.workspace.workspaceFolders?.length;
   const primary = workspaceScoped && hasWs ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
   let changed = false;

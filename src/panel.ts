@@ -24,6 +24,10 @@ export interface ChatPanelState {
   installed: boolean;
   enabled: boolean;
   pendingReload: boolean;
+  /** What the lock-file check found: confirmed, another account, or not known yet. */
+  check: 'confirmed' | 'other' | 'unknown';
+  /** Label of the account the chat panel is actually on, when check is 'other'. */
+  actualLabel?: string;
 }
 
 export interface HealthState {

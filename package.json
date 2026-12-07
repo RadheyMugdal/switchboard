@@ -2,7 +2,7 @@
   "name": "switchboard-claude-code",
   "displayName": "Switchboard: Account Switcher for Claude Code",
   "description": "Sign in to several Claude Code accounts and switch between them in one click. Separate logins and history, shared setup, colored terminals. Unofficial, not affiliated with Anthropic.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "Radhemugdal",
   "author": {
     "name": "Radhey Mugdal"
@@ -258,7 +258,7 @@
         "switchboard.syncChatPanel": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "Also point Anthropic's **Claude Code** chat panel at the active account (writes `CLAUDE_CONFIG_DIR` into `claudeCode.environmentVariables`). Switching accounts then needs a window reload. Experimental."
+          "markdownDescription": "Also point Anthropic's **Claude Code** chat panel at the active account (writes `CLAUDE_CONFIG_DIR` into `claudeCode.environmentVariables`). Switching accounts then needs a window reload."
         }
       }
     },
@@ -326,7 +326,7 @@
           {
             "id": "chat",
             "title": "Optional: Claude Code chat panel",
-            "description": "Turn on **Claude Code chat panel** in the top card to make Anthropic's chat panel follow your active account. Switching then needs a window reload. Beta.\n[Show Switchboard](command:switchboard.showPanel)",
+            "description": "Turn on **Claude Code chat panel** in the top card to make Anthropic's chat panel follow your active account. Switching then needs a window reload.\n[Show Switchboard](command:switchboard.showPanel)",
             "media": {
               "image": "media/walkthrough/chat.png",
               "altText": "Chat panel switch"

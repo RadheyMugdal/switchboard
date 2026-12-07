@@ -15,7 +15,7 @@ Use several Claude Code accounts in VS Code, for example Work, Personal and a cl
 - **Live sign-in:** add an account, finish the browser login, and the card updates as soon as it's done.
 - **Shared setup:** `CLAUDE.md`, `commands/`, `agents/`, `skills/` and `output-styles/` are linked into every account. Logins, history and `settings.json` stay separate.
 - **Problems shown where they are,** with a fix: Claude Code not installed, the same login used on two accounts, hooks that point at the wrong folder.
-- **Claude Code chat panel (beta):** optionally make Anthropic's Claude Code chat panel follow your active account.
+- **Claude Code chat panel:** make Anthropic's Claude Code chat panel follow your active account, and see on the card which account it really started with.
 - Works with bash, zsh, fish, PowerShell and cmd on Windows, macOS and Linux. Fits light, dark and high-contrast themes.
 
 | Add an account | Account menu | Problems with fixes |
@@ -37,13 +37,14 @@ Claude Code keeps its login, history and settings in a config folder (`~/.claude
 - **Default** is your normal Claude Code setup. Switchboard never moves or changes it.
 - **Conversations stay with their account.** Switching to another account shows that account's history; switch back and yours is still there.
 
-## Claude Code chat panel (beta)
+## Claude Code chat panel
 
-Turn on **Claude Code chat panel** in the top card. Switchboard then sets `CLAUDE_CONFIG_DIR` in Anthropic's `claudeCode.environmentVariables` setting. It changes only that entry and leaves any other entries you have there alone.
+Turn on **Claude Code chat panel** in the top card, or say yes when Switchboard offers it after your first switch. Switchboard then sets `CLAUDE_CONFIG_DIR` in Anthropic's `claudeCode.environmentVariables` setting, which [Anthropic documents](https://code.claude.com/docs/en/vs-code) for this purpose. It writes a full path, because the chat panel ignores `~` and relative paths, and it changes only that entry.
 
 - The chat panel reads this setting when it starts, so **switching accounts asks once to reload the window.** Terminals switch immediately.
 - The chat panel uses one account per window. To use two accounts at once, use terminals, or open each project in its own window with its own pinned account.
 - If the chat panel resets the setting, Switchboard puts it back on the next start.
+- **The card shows which account the chat panel really started with.** "Chat panel is on this account" means Switchboard confirmed it. If the chat panel is still on another account, the card says so and offers a reload.
 
 ## Privacy and safety
 
@@ -58,6 +59,7 @@ Turn on **Claude Code chat panel** in the top card. Switchboard then sets `CLAUD
 - the non-secret account details (email, organization) that Claude Code records in `.claude.json`, to show who's signed in.
 - symlinks to your shared items from `~/.claude`.
 - `claudeCode.environmentVariables` in VS Code settings, only when the chat panel option is on.
+- the process id and workspace folder in the chat panel's connection file (`<account>/ide/*.lock`), to confirm which account the chat panel started with. That file also holds a connection token; Switchboard ignores it.
 
 **Use accounts that are yours.** Each Claude account is subject to Anthropic's terms. Switchboard is for keeping separate accounts apart (for example work and personal); it is not designed to get around usage limits.
 
