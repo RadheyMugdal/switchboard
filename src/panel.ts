@@ -28,6 +28,8 @@ export interface ChatPanelState {
   check: 'confirmed' | 'other' | 'unknown';
   /** Label of the account the chat panel is actually on, when check is 'other'. */
   actualLabel?: string;
+  /** Where "Open Claude Code" goes by default. */
+  openIn: 'terminal' | 'chat';
 }
 
 export interface HealthState {
@@ -48,7 +50,7 @@ export interface PanelState {
 
 export type PanelMessage =
   | { type: 'ready' }
-  | { type: 'open' | 'signIn' | 'makeActive' | 'setWorkspace' | 'rename' | 'remove' | 'copy' | 'reveal'; id: string }
+  | { type: 'open' | 'openTerminal' | 'openChat' | 'signIn' | 'makeActive' | 'setWorkspace' | 'rename' | 'remove' | 'copy' | 'reveal'; id: string }
   | { type: 'clearWorkspace' | 'switch' | 'sync' | 'health' | 'settings' | 'openEffective' | 'toggleChatPanel' | 'reload' | 'recheckCli' | 'installCli' | 'walkthrough' }
   | { type: 'openSettingsJson'; id: string }
   | { type: 'add'; label: string; color: string }

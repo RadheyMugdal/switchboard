@@ -57,6 +57,7 @@
     gear: 'M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4',
     close: 'M4 4l8 8M12 4l-8 8',
     chat: 'M2.5 3.5h11v7.5H7l-3 2.5v-2.5H2.5z',
+    terminal: 'M2.5 3.5h11v9h-11zM5 6.5l2 1.5-2 1.5M8.5 10H11',
     reload: 'M13 8a5 5 0 1 1-1.5-3.5M13 2.5V5h-2.5',
     warn: 'M8 2.5 14 13H2zM8 6.5v3M8 11.5h.01',
     book: 'M3 3.5h4a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4v9H9a1 1 0 0 0-1 1 1 1 0 0 0-1-1H3z',
@@ -98,6 +99,9 @@
     return null;
   }
 
+  /** True when "Open Claude Code" goes to the Claude Code chat panel. */
+  function inChat() { return !!(state.chat && state.chat.installed && state.chat.openIn === 'chat'); }
+
   // ---------- hero (the account new terminals use) ----------
   function hero() {
     const a = state.accounts.find((x) => x.isEffective);
@@ -113,7 +117,16 @@
         ),
       ),
       h('div', { class: 'hero-actions' },
-        h('button', { class: 'btn primary', onclick: () => send({ type: 'openEffective' }) }, icon('play'), 'Open Claude Code'),
+        h('button', {
+          class: 'btn primary',
+          title: inChat() ? 'Open in the Claude Code chat panel' : 'Open in a terminal',
+          onclick: () => send({ type: 'openEffective' }),
+        }, icon(inChat() ? 'chat' : 'play'), inChat() ? 'Open in chat' : 'Open Claude Code'),
+        state.chat && state.chat.installed
+          ? (inChat()
+            ? h('button', { class: 'btn secondary icon-only', title: 'Open in a terminal', 'aria-label': 'Open in a terminal', onclick: () => send({ type: 'openTerminal', id: a.id }) }, icon('terminal'))
+            : h('button', { class: 'btn secondary icon-only', title: 'Open in the Claude Code chat panel', 'aria-label': 'Open in the Claude Code chat panel', onclick: () => send({ type: 'openChat', id: a.id }) }, icon('chat')))
+          : null,
         h('button', { class: 'btn secondary icon-only', title: 'Switch account', 'aria-label': 'Switch account', onclick: () => send({ type: 'switch' }) }, icon('swap')),
       ),
       a.running ? h('div', { class: 'running' }, h('span', { class: 'pulse' }), `${a.running} session${a.running > 1 ? 's' : ''} running`) : null,
@@ -183,7 +196,7 @@
         !a.isGlobalActive && !a.isWorkspace
           ? h('button', { class: 'icon-btn', title: 'Make active', 'aria-label': `Make ${a.label} active`, onclick: (e) => { e.stopPropagation(); send({ type: 'makeActive', id: a.id }); } }, icon('check'))
           : null,
-        h('button', { class: 'icon-btn', title: 'Open Claude Code', 'aria-label': `Open Claude Code with ${a.label}`, onclick: (e) => { e.stopPropagation(); send({ type: 'open', id: a.id }); } }, icon('play')),
+        h('button', { class: 'icon-btn', title: inChat() ? 'Open in the Claude Code chat panel' : 'Open in a terminal', 'aria-label': `Open Claude Code with ${a.label}`, onclick: (e) => { e.stopPropagation(); send({ type: 'open', id: a.id }); } }, icon(inChat() ? 'chat' : 'play')),
         h('button', { class: 'icon-btn', title: 'More', 'aria-label': `More actions for ${a.label}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); openMenu(/** @type {HTMLElement} */ (e.currentTarget), a); } }, icon('more')),
       ),
     );
@@ -226,7 +239,11 @@
         class: `swatch sm${p.key === a.colorKey ? ' selected' : ''}`, style: { '--c': p.hex }, title: p.name, 'aria-label': `${p.name} color`,
         onclick: () => { closeMenu(); send({ type: 'setColor', id: a.id, color: p.key }); },
       })));
+    const chatOk = state.chat && state.chat.installed;
     menuEl = h('div', { class: 'menu', role: 'menu' },
+      item('terminal', 'Open in terminal', { type: 'openTerminal', id: a.id }),
+      chatOk ? item('chat', 'Open in Claude Code chat', { type: 'openChat', id: a.id }) : null,
+      h('div', { class: 'menu-sep' }),
       item('signin', a.signedIn === true ? 'Re-authenticate' : 'Sign in', { type: 'signIn', id: a.id }),
       !a.isGlobalActive ? item('check', 'Make active everywhere', { type: 'makeActive', id: a.id }) : null,
       state.hasWorkspace

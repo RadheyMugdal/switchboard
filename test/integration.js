@@ -79,7 +79,11 @@ const vscode = {
     onDidChangeConfiguration: (fn) => { cfgListeners.push(fn); return { dispose() {} }; },
   },
   env: { shell: '/bin/bash', clipboard: { writeText: async () => {} }, openExternal: async () => true },
-  extensions: { getExtension: (id) => (id === 'anthropic.claude-code' ? { id } : undefined) },
+  extensions: { getExtension: (id) => (id === 'anthropic.claude-code' ? { id, packageJSON: { contributes: { commands: [
+    { command: 'claude-vscode.sidebar.open', title: 'Open in Side Bar', category: 'Claude Code' },
+    { command: 'claude-vscode.editor.open', title: 'Open in New Tab', category: 'Claude Code' },
+    { command: 'claude-vscode.terminal.open', title: 'Open in Terminal', category: 'Claude Code' },
+  ] } } } : undefined) },
 };
 const origResolve = Module._resolveFilename;
 Module._resolveFilename = function (req, ...rest) { return req === 'vscode' ? 'vscode' : origResolve.call(this, req, ...rest); };
@@ -227,13 +231,36 @@ const acct = (label) => lastState.accounts.find((a) => a.label === label);
   await ui({ type: 'ready' });
   assert.ok(lastState.accounts.some((a) => a.dir === client.dir), 'existing folder rediscovered');
 
-  // 12. Turning chat sync off removes only our entry
+  // 12. Open in the Claude Code chat panel.
+  //     Default is what this window's chat panel started with -> opens right away, in a tab.
+  await ui({ type: 'openChat', id: 'default' });
+  assert.ok(acct('Default').isEffective, 'chat account becomes the active one');
+  assert.strictEqual(log.executed.at(-1), 'claude-vscode.editor.open', 'opens the chat in a tab');
+  settings.global['claudeCode.preferredLocation'] = 'sidebar';
+  await ui({ type: 'openChat', id: 'default' });
+  assert.strictEqual(log.executed.at(-1), 'claude-vscode.sidebar.open', 'follows preferredLocation');
+  //     Work needs the window to restart on Work: one confirmation, then reload and remember to open.
+  answers.modal.push(undefined);
+  await ui({ type: 'openChat', id: work.id });
+  assert.ok(log.info.at(-1).startsWith('Open "Work" in the Claude Code chat panel'));
+  assert.ok(acct('Default').isEffective, 'cancel changes nothing');
+  answers.modal.push('Reload & Open');
+  await ui({ type: 'openChat', id: work.id });
+  assert.ok(acct('Work').isEffective);
+  assert.strictEqual(log.executed.at(-1), 'workbench.action.reloadWindow');
+  assert.strictEqual(context.globalState.get('switchboard.pendingChatOpen').id, work.id, 'chat opens after the reload');
+  //     The openIn setting makes the card's main button open the chat.
+  settings.global['switchboard.openIn'] = 'chat';
+  await ui({ type: 'ready' });
+  assert.strictEqual(lastState.chat.openIn, 'chat');
+
+  // 13. Turning chat sync off removes only our entry
   await ui({ type: 'toggleChatPanel' });
   assert.deepStrictEqual(settings.global['claudeCode.environmentVariables'], [{ name: 'FOO', value: 'bar' }]);
   assert.strictEqual(settings.workspace['claudeCode.environmentVariables'], undefined);
 
   assert.deepStrictEqual(log.errors, [], 'no error popups');
-  console.log('Integration test passed (14 scenarios).');
+  console.log('Integration test passed (15 scenarios).');
   context.subscriptions.forEach((d) => d.dispose && d.dispose());
   process.exit(0);
 })().catch((e) => { console.error(e); console.error('errors:', log.errors); process.exit(1); });

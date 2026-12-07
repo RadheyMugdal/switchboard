@@ -88,3 +88,24 @@ export async function removeFromChatPanel(): Promise<boolean> {
   }
   return changed;
 }
+
+/**
+ * Find the Claude Code extension's own "open" command, by reading its manifest rather than
+ * hard-coding ids (they have changed between versions). Follows its `preferredLocation`
+ * setting: `sidebar` opens in the side bar, anything else in an editor tab.
+ */
+export function chatOpenCommand(): string | undefined {
+  const ext = CLAUDE_EXT_IDS.map(id => vscode.extensions.getExtension(id)).find(Boolean);
+  if (!ext) { return undefined; }
+  const cmds: { command?: string; title?: string }[] = ext.packageJSON?.contributes?.commands ?? [];
+  const find = (re: RegExp) => cmds.find(c => typeof c.command === 'string' && re.test(c.title ?? ''))?.command;
+  const tab = find(/open in new tab/i);
+  const side = find(/open in side ?bar/i);
+  const prefersSidebar = vscode.workspace.getConfiguration('claudeCode').get<string>('preferredLocation') === 'sidebar';
+  const ids = cmds.map(c => c.command);
+  const fallbackSide = ids.includes('claude-vscode.sidebar.open') ? 'claude-vscode.sidebar.open' : undefined;
+  const fallbackTab = ids.includes('claude-vscode.editor.open') ? 'claude-vscode.editor.open' : undefined;
+  return prefersSidebar
+    ? side ?? fallbackSide ?? tab ?? fallbackTab
+    : tab ?? fallbackTab ?? side ?? fallbackSide;
+}

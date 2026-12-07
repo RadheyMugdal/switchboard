@@ -59,9 +59,27 @@
       },
       {
         "command": "switchboard.openTerminal",
-        "title": "Open Claude Code (Active Account)",
+        "title": "Open Claude Code in Terminal (Active Account)",
         "category": "Switchboard",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "switchboard.openChat",
+        "title": "Open Claude Code Chat (Active Account)",
+        "category": "Switchboard",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "switchboard.openChatFor",
+        "title": "Open Claude Code Chat with Account…",
+        "category": "Switchboard",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "switchboard.open",
+        "title": "Open Claude Code (Active Account)",
+        "category": "Switchboard",
+        "icon": "$(play)"
       },
       {
         "command": "switchboard.openTerminalFor",
@@ -225,6 +243,19 @@
           "type": "string",
           "default": "claude",
           "description": "Command used to launch Claude Code (e.g. 'claude' or a full path)."
+        },
+        "switchboard.openIn": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "chat"
+          ],
+          "default": "terminal",
+          "enumDescriptions": [
+            "Open Claude Code in a terminal named after the account.",
+            "Open Anthropic's Claude Code chat panel. Picking another account reloads the window first."
+          ],
+          "markdownDescription": "Where **Open Claude Code** opens: a terminal, or Anthropic's **Claude Code** chat panel (needs the Claude Code extension). Both are always available from an account's **⋯** menu."
         },
         "switchboard.applyToAllTerminals": {
           "type": "boolean",

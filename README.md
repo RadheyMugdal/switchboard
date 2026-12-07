@@ -37,6 +37,15 @@ Claude Code keeps its login, history and settings in a config folder (`~/.claude
 - **Default** is your normal Claude Code setup. Switchboard never moves or changes it.
 - **Conversations stay with their account.** Switching to another account shows that account's history; switch back and yours is still there.
 
+## Open in a terminal or in the chat panel
+
+Every account can open Claude Code two ways:
+
+- **In a terminal** (the default): a terminal named and colored after the account. You can run several accounts side by side this way.
+- **In Anthropic's Claude Code chat panel:** the chat icon next to **Open Claude Code**, or **Open in Claude Code chat** in an account's **⋯** menu. It opens in a tab or the side bar, following the chat panel's own `claudeCode.preferredLocation` setting.
+
+The chat panel uses one account per window. If you pick a different account than the one it started with, Switchboard asks once, reloads the window and opens the chat when it's back. To make the chat panel the default for the main button and the cards, set **Switchboard: Open In** to `chat`.
+
 ## Claude Code chat panel
 
 Turn on **Claude Code chat panel** in the top card, or say yes when Switchboard offers it after your first switch. Switchboard then sets `CLAUDE_CONFIG_DIR` in Anthropic's `claudeCode.environmentVariables` setting, which [Anthropic documents](https://code.claude.com/docs/en/vs-code) for this purpose. It writes a full path, because the chat panel ignores `~` and relative paths, and it changes only that entry.

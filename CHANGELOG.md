@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **Open in Claude Code chat:** every account can now open in Anthropic's Claude Code chat panel as well as a terminal, from the chat button in the top card or an account's ⋯ menu. Picking another account reloads the window once and opens the chat when it's back.
+- New setting **Switchboard: Open In** (`terminal` or `chat`) for what the main button and the cards open.
 - Claude Code chat panel support is no longer beta. Anthropic now documents the `CLAUDE_CONFIG_DIR` entry it relies on.
 - The card now shows which account the chat panel really started with, and warns with a reload button if it is still on another account.
 - After your first switch, Switchboard offers once to make the chat panel follow your account.

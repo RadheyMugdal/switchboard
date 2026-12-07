@@ -75,7 +75,7 @@ button { font: inherit; color: inherit; }
 .btn.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
 .btn.ghost { background: transparent; border-color: var(--border); }
 .btn.ghost:hover { background: var(--hover); }
-.btn.icon-only { width: 32px; padding: 0; }
+.btn.icon-only { width: 32px; padding: 0; flex: none; }
 
 .icon-btn {
   width: 24px; height: 24px; display: grid; place-items: center;

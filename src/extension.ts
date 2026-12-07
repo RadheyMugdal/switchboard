@@ -3,7 +3,7 @@ import * as path from 'path';
 import { Account, AccountStore, DEFAULT_ID, readStatus } from './accounts';
 import { AccountsPanel, PanelMessage } from './panel';
 import { colorFor, nextColor } from './colors';
-import { applyToChatPanel, claudeExtensionInstalled, currentChatDir, removeFromChatPanel } from './chatPanel';
+import { applyToChatPanel, chatOpenCommand, claudeExtensionInstalled, currentChatDir, removeFromChatPanel } from './chatPanel';
 import { findChatLock } from './chatVerify';
 
 /** Commands may be called with an Account (from the panel), nothing (palette) or a legacy {account}. */
@@ -52,6 +52,7 @@ export function activate(context: vscode.ExtensionContext): void {
       pendingReload: chatReloadPending,
       check: chatCheck.state,
       actualLabel: chatCheck.actualLabel,
+      openIn: cfg().get<string>('openIn', 'terminal') === 'chat' && claudeExtensionInstalled() ? 'chat' : 'terminal',
     }),
     () => ({
       cli: cliStatus,
@@ -80,6 +81,7 @@ export function activate(context: vscode.ExtensionContext): void {
   // On startup, quietly re-apply (the Claude Code extension has been seen to drop this setting).
   void syncChatPanel('startup');
   startChatCheck();
+  resumePendingChatOpen();
   updateContextKeys();
   void recheckCli();
   // Pick up account folders that exist on disk but aren't listed (e.g. after reinstalling).
@@ -107,6 +109,12 @@ export function activate(context: vscode.ExtensionContext): void {
         : `No new account folders found in ${store.profilesRoot()}.`);
     }),
     reg('switchboard.openTerminal', () => openClaude(store.effective())),
+    reg('switchboard.openChat', () => openInChat(store.effective())),
+    reg('switchboard.openChatFor', async (item?: Target) => {
+      const a = toAccount(item) ?? (await pickAccount('Open which account in the Claude Code chat panel?'));
+      if (a) { await openInChat(a); }
+    }),
+    reg('switchboard.open', () => openDefault(store.effective())),
     reg('switchboard.openTerminalFor', async (item?: Target) => {
       const acct = toAccount(item) ?? (await pickAccount('Open Claude Code with which account?'));
       if (acct) { openClaude(acct); }
@@ -161,7 +169,7 @@ export function activate(context: vscode.ExtensionContext): void {
     { dispose: () => { if (signInTimer) { clearInterval(signInTimer); } } },
     vscode.window.onDidChangeWindowState(s => { if (s.focused) { store.refresh(); } }),
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration('switchboard')) { update(); }
+      if (e.affectsConfiguration('switchboard')) { update(); panel.post(); }
       if (e.affectsConfiguration('claudeCode.environmentVariables')) { panel.post(); }
     }),
   );
@@ -409,8 +417,10 @@ async function handlePanelMessage(m: PanelMessage): Promise<void> {
   };
   const run = (cmd: string, a?: Account) => vscode.commands.executeCommand(cmd, a);
   switch (m.type) {
-    case 'open': openClaude(byId(m.id)); break;
-    case 'openEffective': openClaude(store.effective()); break;
+    case 'open': await openDefault(byId(m.id)); break;
+    case 'openEffective': await openDefault(store.effective()); break;
+    case 'openTerminal': openClaude(byId(m.id)); break;
+    case 'openChat': await openInChat(byId(m.id)); break;
     case 'signIn': signIn(byId(m.id)); break;
     case 'makeActive': await switchTo(byId(m.id), 'global'); break;
     case 'recheckCli': await recheckCli(); break;
@@ -533,6 +543,88 @@ async function offerChatPanel(acct: Account): Promise<void> {
     );
     if (r === 'Reload Window') { await vscode.commands.executeCommand('workbench.action.reloadWindow'); }
   }
+}
+
+// ---------- opening Claude in the chat panel ----------
+
+const PENDING_CHAT_KEY = 'switchboard.pendingChatOpen';
+
+/** Open with whatever the user picked as the default place (terminal or chat panel). */
+async function openDefault(acct: Account): Promise<void> {
+  if (cfg().get<string>('openIn', 'terminal') === 'chat' && claudeExtensionInstalled()) {
+    await openInChat(acct);
+  } else {
+    openClaude(acct);
+  }
+}
+
+/** Run the Claude Code extension's own open command. */
+async function runChatOpen(): Promise<boolean> {
+  const cmd = chatOpenCommand();
+  if (!cmd) {
+    vscode.window.showWarningMessage('Couldn\'t find the Claude Code chat panel\'s open command. Open it from the Claude icon in the activity bar.');
+    return false;
+  }
+  await vscode.commands.executeCommand(cmd);
+  return true;
+}
+
+/**
+ * Open the Claude Code chat panel with `acct`. The chat panel uses one account per window and
+ * picks it when the window starts, so a different account means: point it there, reload, and
+ * open the chat once the window is back.
+ */
+async function openInChat(acct: Account): Promise<void> {
+  if (!claudeExtensionInstalled()) {
+    const pick = await vscode.window.showInformationMessage(
+      'The Claude Code extension by Anthropic isn\'t installed. Install it to chat with Claude in a panel.',
+      'Show Extension', 'Open in Terminal Instead',
+    );
+    if (pick === 'Show Extension') {
+      await vscode.commands.executeCommand('workbench.extensions.search', '@id:anthropic.claude-code');
+    } else if (pick === 'Open in Terminal Instead') {
+      openClaude(acct);
+    }
+    return;
+  }
+  // Already running on this account (Default counts when we don't manage the setting).
+  const readyNow = acct.id === chatStartedWith && (chatSyncEnabled() || acct.isDefault);
+  if (readyNow) {
+    if (store.effective().id !== acct.id) {
+      await switchTo(acct, store.workspaceOverride() ? 'workspace' : 'global');
+    }
+    await runChatOpen();
+    return;
+  }
+  const ws = store.workspaceOverride();
+  const pinNote = ws && ws.id !== acct.id ? ` This workspace is pinned to "${ws.label}", so the pin moves to "${acct.label}".` : '';
+  const pick = await vscode.window.showInformationMessage(
+    `Open "${acct.label}" in the Claude Code chat panel?`,
+    {
+      modal: true,
+      detail: `The chat panel uses one account per window, so VS Code reloads first and the chat opens when it's back. Your conversations stay with each account.${pinNote}`
+        + (chatSyncEnabled() ? '' : ' This also turns on "Claude Code chat panel" so the chat follows your account from now on.'),
+    },
+    'Reload & Open',
+  );
+  if (pick !== 'Reload & Open') { return; }
+  if (!chatSyncEnabled()) {
+    await cfg().update('syncChatPanel', true, vscode.ConfigurationTarget.Global);
+  }
+  if (ws) { await store.setWorkspaceOverride(acct.id); } else { await store.setGlobalActive(acct.id); }
+  await syncChatPanel('silent');
+  await ctxRef.globalState.update(PENDING_CHAT_KEY, { id: acct.id, at: Date.now() });
+  await vscode.commands.executeCommand('workbench.action.reloadWindow');
+}
+
+/** After a "Reload & Open", open the chat panel once the window is back on that account. */
+function resumePendingChatOpen(): void {
+  const p = ctxRef.globalState.get<{ id: string; at: number }>(PENDING_CHAT_KEY);
+  if (!p) { return; }
+  void ctxRef.globalState.update(PENDING_CHAT_KEY, undefined);
+  const fresh = Date.now() - p.at < 3 * 60_000;
+  if (!fresh || store.effective().id !== p.id || p.id !== chatStartedWith) { return; }
+  setTimeout(() => { void runChatOpen(); }, 1200);
 }
 
 async function toggleChatPanel(): Promise<void> {
