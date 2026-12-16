@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Renders the real sidebar (media/panel.js + panel.css) with sample data, outside VS Code.
+     Used by scripts/screenshots/build.js. Open with ?scene=panel|add|menu|problems|chat -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* VS Code "Dark Modern" theme values for the variables panel.css uses */
+  :root {
+    --vscode-font-family: "Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    --vscode-font-size: 13px;
+    --vscode-foreground: #CCCCCC;
+    --vscode-descriptionForeground: #9D9D9D;
+    --vscode-editor-background: #1F1F1F;
+    --vscode-editorWidget-background: #202020;
+    --vscode-editorWarning-foreground: #CCA700;
+    --vscode-errorForeground: #F85149;
+    --vscode-focusBorder: #0078D4;
+    --vscode-button-background: #0078D4;
+    --vscode-button-foreground: #FFFFFF;
+    --vscode-button-hoverBackground: #026EC1;
+    --vscode-button-secondaryBackground: #313131;
+    --vscode-button-secondaryForeground: #CCCCCC;
+    --vscode-button-secondaryHoverBackground: #3C3C3C;
+    --vscode-input-background: #313131;
+    --vscode-input-border: #3C3C3C;
+    --vscode-input-foreground: #CCCCCC;
+    --vscode-input-placeholderForeground: #989898;
+    --vscode-list-hoverBackground: #2A2D2E;
+    --vscode-menu-background: #1F1F1F;
+    --vscode-menu-border: #454545;
+    --vscode-menu-foreground: #CCCCCC;
+    --vscode-menu-selectionBackground: #0078D4;
+    --vscode-menu-selectionForeground: #FFFFFF;
+    --vscode-menu-separatorBackground: #454545;
+    --vscode-testing-iconPassed: #73C991;
+    --vscode-textLink-foreground: #4DAAFC;
+    --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+    --vscode-widget-shadow: rgba(0, 0, 0, 0.36);
+  }
+  html { background: #181818; }
+  /* headless browsers won't open a window this narrow, so pin the sidebar width here */
+  body { width: 320px; }
+  /* no blinking caret or focus ring in still images */
+  * { caret-color: transparent; }
+</style>
+<link rel="stylesheet" href="../../media/panel.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script>
+  // Headless startup fires window resize/blur, which closes the menu; ignore them for the still.
+  if (new URLSearchParams(location.search).get('scene') === 'menu') {
+    const add = window.addEventListener.bind(window);
+    window.addEventListener = (t, f, o) => { if (t !== 'blur' && t !== 'resize') add(t, f, o); };
+  }
+</script>
+<script src="../../media/panel.js"></script>
+<script>
+(function () {
+  const scene = new URLSearchParams(location.search).get('scene') || 'panel';
+  const PALETTE = [
+    { key: 'coral', name: 'Coral', hex: '#E5735A' },
+    { key: 'green', name: 'Green', hex: '#3FB27F' },
+    { key: 'blue', name: 'Blue', hex: '#4C8DF6' },
+    { key: 'violet', name: 'Violet', hex: '#A66BE8' },
+    { key: 'amber', name: 'Amber', hex: '#E0A93B' },
+    { key: 'teal', name: 'Teal', hex: '#2FB5C2' },
+  ];
+  const acct = (id, label, initials, colorKey, extra) => Object.assign({
+    id, label, initials, colorKey, color: PALETTE.find((p) => p.key === colorKey).hex,
+    signedIn: true, isDefault: false, isGlobalActive: false, isWorkspace: false, isEffective: false,
+    running: 0, dir: id === 'default' ? '~/.claude' : `~/.claude-accounts/${id}`,
+  }, extra);
+
+  const accounts = [
+    acct('default', 'Default', 'DE', 'coral', { isDefault: true, email: 'maya@home.dev' }),
+    acct('work', 'Work', 'WO', 'blue', { email: 'maya@acme.dev', organization: 'Acme Inc.', isGlobalActive: true, isEffective: true, running: 2 }),
+    acct('client-a', 'Client A', 'CA', 'green', { email: 'maya@client-a.io', organization: 'Client A Ltd.' }),
+  ];
+  const state = {
+    accounts,
+    chat: { installed: true, enabled: true, pendingReload: false, check: 'confirmed', openIn: 'terminal' },
+    health: { cli: 'ok', cliVersion: '2.1.0', pendingSignIn: [], issues: {} },
+    hasWorkspace: true,
+    palette: PALETTE,
+    suggestedColor: 'violet',
+  };
+
+  if (scene === 'problems') {
+    accounts[2] = acct('client-a', 'Client A', 'CA', 'green', { email: 'maya@acme.dev' });
+    accounts.push(acct('personal', 'Personal', 'PE', 'amber', { signedIn: false }));
+    state.health.issues = {
+      work: [{ text: 'Same login as Client A', action: { label: 'Re-authenticate', type: 'signIn' } }],
+      'client-a': [{ text: 'Same login as Work', action: { label: 'Re-authenticate', type: 'signIn' } }],
+      default: [{ text: 'Hooks point at ~/.claude/hooks', action: { label: 'Open settings', type: 'openSettingsJson' } }],
+    };
+  }
+  if (scene === 'chat') {
+    state.chat = { installed: true, enabled: true, pendingReload: true, check: 'unknown', openIn: 'chat' };
+  }
+
+  const post = (m) => window.postMessage(m, '*');
+  post({ type: 'state', state });
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    await wait(50);
+    if (scene === 'add') {
+      post({ type: 'showAdd' });
+      await wait(50);
+      const input = document.getElementById('add-name');
+      input.value = 'Personal';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.blur();
+    }
+    if (scene === 'menu') {
+      // open the ⋯ menu on the Client A card
+      const btn = document.querySelector('[aria-label="More actions for Client A"]');
+      btn.click();
+      await wait(30);
+      document.activeElement && document.activeElement.blur();
+    }
+    document.body.setAttribute('data-ready', '1');
+  })();
+})();
+</script>
+</body>
+</html>
