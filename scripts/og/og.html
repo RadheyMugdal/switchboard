@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Source for website/og.png (the social share card). Rebuild with: node scripts/og/build.js -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Big+Shoulders+Text:wght@800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:linear-gradient(180deg,#3D2A1B,#22170F);color:#F3ECDF;font-family:'Atkinson Hyperlegible',sans-serif;position:relative}
+.grain{position:absolute;inset:0}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;background:#8E6F45}
+.l{position:absolute;left:72px;top:70px;width:560px}
+.kick{font:800 16px/1 'Big Shoulders Text',sans-serif;letter-spacing:.2em;color:#B89566;text-transform:uppercase}
+h1{margin:22px 0 0;font:400 92px/1 'Gloock',serif;letter-spacing:-.01em}
+p{margin:28px 0 0;font-size:34px;text-wrap:balance;line-height:1.35;color:#E2D6C0}
+.meta{position:absolute;left:72px;bottom:62px;display:flex;gap:10px;font:500 17px 'IBM Plex Mono',monospace;color:#CDBFA6}
+.meta span{padding:7px 12px;border:1.5px solid #6B5236;border-radius:999px}
+.meta span:first-child{background:#E2BF78;color:#2A1C0F;border-color:#E2BF78}
+svg{position:absolute;right:56px;top:72px}
+</style>
+</head>
+<body>
+<svg class="grain" width="1200" height="630"><g stroke="#000" stroke-opacity=".2" fill="none" stroke-width="2"><path d="M0 120 C300 110 800 132 1200 116"/><path d="M0 300 C400 312 760 290 1200 306"/><path d="M0 520 C360 508 860 530 1200 516"/></g></svg>
+<i class="screw" style="left:26px;top:26px"></i><i class="screw" style="right:26px;top:26px"></i><i class="screw" style="left:26px;bottom:26px"></i><i class="screw" style="right:26px;bottom:26px"></i>
+
+<div class="l">
+<div class="kick">VS Code extension · for Claude Code</div>
+<h1>Switchboard</h1>
+<p>Work and personal Claude Code accounts, both signed in, one click apart.</p>
+</div>
+<div class="meta"><span>Ctrl Alt A</span><span>Free</span><span>Open source</span><span>No telemetry</span></div>
+
+<svg width="500" height="486" viewBox="40 40 520 505">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2BF78"/><stop offset="1" stop-color="#A57C3A"/></linearGradient>
+<filter id="g" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="48" y="48" width="504" height="490" rx="14" fill="#1C130C" stroke="#5A4128" stroke-width="2"/>
+<g font-family="Big Shoulders Text, sans-serif" font-weight="800" font-size="17" letter-spacing="2.5" text-anchor="middle" fill="#2A1C0F">
+<g transform="translate(140 0)"><circle cy="104" r="10" fill="#4A3A2A"/><rect x="-62" y="128" width="124" height="34" rx="2" fill="url(#b)"/><text y="151">DEFAULT</text><circle cy="214" r="20" fill="#120B06" stroke="#C79B4E" stroke-width="5"/><circle cy="214" r="7" fill="#000"/></g>
+<g transform="translate(300 0)"><circle cy="104" r="10" fill="#FFB547" filter="url(#g)"/><rect x="-62" y="128" width="124" height="34" rx="2" fill="url(#b)"/><text y="151">WORK</text><circle cy="214" r="20" fill="#120B06" stroke="#C79B4E" stroke-width="5"/></g>
+<g transform="translate(460 0)"><circle cy="104" r="10" fill="#4A3A2A"/><rect x="-62" y="128" width="124" height="34" rx="2" fill="url(#b)"/><text y="151">PERSONAL</text><circle cy="214" r="20" fill="#120B06" stroke="#C79B4E" stroke-width="5"/><circle cy="214" r="7" fill="#000"/></g>
+<path d="M300 276 C340 336 340 380 300 430" fill="none" stroke="#3F7FDB" stroke-width="10" stroke-linecap="round"/>
+<g transform="translate(300 214)"><rect x="-6" y="-8" width="12" height="14" fill="#D9D2C4"/><rect x="-12" y="6" width="24" height="50" rx="3" fill="url(#b)"/><rect x="-8" y="56" width="16" height="12" rx="2" fill="#1A120B"/></g>
+<circle cx="300" cy="436" r="13" fill="#120B06" stroke="#C79B4E" stroke-width="4"/>
+<rect x="232" y="466" width="136" height="36" rx="2" fill="url(#b)"/><text x="300" y="490">VS CODE</text>
+</g>
+</svg>
+</body>
+</html>
